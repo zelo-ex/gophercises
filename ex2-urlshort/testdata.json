@@ -1,0 +1,10 @@
+[
+    {
+	"path": "/gopkg",
+	"url": "https://pkg.go.dev/"
+    },
+    {
+	"path": "/goexample",
+	"url": "https://gobyexample.com/"
+    }
+]

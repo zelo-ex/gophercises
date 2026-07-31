@@ -1,0 +1,5 @@
+---
+- path: /go-pkg
+  url: https://pkg.go.dev/
+- path: /go-example
+  url: https://gobyexample.com/
