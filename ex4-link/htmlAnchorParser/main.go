@@ -14,12 +14,16 @@ type Link struct {
 	Text string
 }
 
-func HTMLFileParsed(filename string) (linkList []Link, err error) {
-	htmlByte, err := os.ReadFile(filename)
+func HTMLFileParsed(fileName string) (linkList []Link, err error) {
+	htmlByte, err := os.ReadFile(fileName)
 	if err != nil {
 		return nil, err
 	}
-	htmlDoc, err := html.Parse(strings.NewReader(string(htmlByte)))
+	return HTMLStringParsed(string(htmlByte))
+}
+
+func HTMLStringParsed(fileContent string) (linkList []Link, err error) {
+	htmlDoc, err := html.Parse(strings.NewReader(fileContent))
 	if err != nil {
 		return nil, err
 	}
@@ -29,22 +33,26 @@ func HTMLFileParsed(filename string) (linkList []Link, err error) {
 func HTMLStructParsed(htmlDoc *html.Node) (linkList []Link) {
 	for n := range htmlDoc.Descendants() {
 		if n.Type == html.ElementNode && n.DataAtom == atom.A {
-			link := Link{}
-			for _, a := range n.Attr {
-				if a.Key == "href" {
-					link.Href = a.Val
-					break
-				}
+			linkList = append(linkList, AnchorParser(n))
+		}
+	}
+	return
+}
+
+func AnchorParser(anchor *html.Node) (link Link) {
+	link = Link{}
+	for _, a := range anchor.Attr {
+		if a.Key == "href" {
+			link.Href = a.Val
+			break
+		}
+	}
+	for c := range anchor.Descendants() {
+		if c.Type == html.TextNode {
+			text := strings.TrimSpace(c.Data)
+			if text != "" {
+				link.Text += text
 			}
-			for c := range n.Descendants() {
-				if c.Type == html.TextNode {
-					text := strings.TrimSpace(c.Data)
-					if text != "" {
-						link.Text += text
-					}
-				}
-			}
-			linkList = append(linkList, link)
 		}
 	}
 	return
