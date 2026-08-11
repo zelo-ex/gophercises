@@ -1,7 +1,11 @@
-module gophercises.local/blackjack
+module gophercises.local/blackjack/blackjack
 
 go 1.26.5
 
-require deck v0.0.0
+replace gophercises.local/blackjack => ./Blackjack
 
-replace deck => ../ex9-deck/Deck
+require gophercises.local/blackjack v0.0.0
+
+replace gophercises.local/deck => ../ex9-deck/Deck
+
+require gophercises.local/deck v0.0.0

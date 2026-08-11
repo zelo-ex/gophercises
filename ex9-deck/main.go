@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	"deck"
+	"gophercises.local/deck/deck"
 )
 
 func main() {
