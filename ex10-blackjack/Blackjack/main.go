@@ -134,23 +134,7 @@ const (
 )
 
 func HandScore(hand Hand) int {
-	score, aceCount := 0, 0
-	for _, card := range hand.Cards {
-		switch card.Rank {
-		case deck.Jack, deck.Queen, deck.King:
-			score += 10
-		case deck.Ace:
-			score += 11
-			aceCount++
-		default:
-			score += int(card.Rank)
-		}
-	}
-	for aceCount > 0 && score > 21 {
-		score -= 10
-		aceCount--
-	}
-	return score
+	return CardsScore(hand.Cards)
 }
 
 func CardsScore(cards Cards) int {
@@ -171,6 +155,22 @@ func CardsScore(cards Cards) int {
 		aceCount--
 	}
 	return score
+}
+
+func IsSoft(cards Cards) bool {
+	score := 0
+	hasAce := false
+	for _, card := range cards {
+		if card.Rank == deck.Ace {
+			hasAce = true
+			score += 11
+		} else if card.Rank >= deck.Ten {
+			score += 10
+		} else {
+			score += int(card.Rank)
+		}
+	}
+	return hasAce && score <= 21
 }
 
 type Options struct {
