@@ -17,7 +17,7 @@ import (
 type resultWithMutex struct {
 	timestick time.Time
 	stories   []item
-	mutex     *sync.RWMutex
+	mutex     sync.RWMutex
 }
 
 func main() {
@@ -28,13 +28,13 @@ func main() {
 	flag.Parse()
 
 	tpl := template.Must(template.ParseFiles("./index.gohtml"))
-	resultWithMutex := resultWithMutex{
+	cache := resultWithMutex{
 		time.Time{},
 		make([]item, numStories),
-		new(sync.RWMutex),
+		sync.RWMutex{},
 	}
 
-	http.HandleFunc("/", handler(numStories, tpl, &resultWithMutex))
+	http.HandleFunc("/", handler(numStories, tpl, &cache))
 
 	// Start the server
 	log.Fatal(http.ListenAndServe(fmt.Sprintf(":%d", port), nil))
@@ -43,6 +43,8 @@ func main() {
 func handler(numStories int, tpl *template.Template, cache *resultWithMutex) http.HandlerFunc {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
+		limit := numStories * 5 / 4
+		stories := make([]item, limit)
 		cache.mutex.RLock()
 		if cache.timestick.IsZero() || time.Since(cache.timestick) >= 10*time.Minute {
 			cache.mutex.RUnlock()
@@ -52,10 +54,8 @@ func handler(numStories int, tpl *template.Template, cache *resultWithMutex) htt
 				http.Error(w, "Failed to load top stories", http.StatusInternalServerError)
 				return
 			}
-			limit := numStories * 5 / 4
-			ids = ids[:limit]
-			stories := make([]item, limit)
 			var wg sync.WaitGroup
+			ids = ids[:limit]
 			for originId, id := range ids {
 				wg.Add(1)
 				go func(originId, id int) {
@@ -72,9 +72,11 @@ func handler(numStories int, tpl *template.Template, cache *resultWithMutex) htt
 			}
 			wg.Wait()
 			cache.mutex.Lock()
-			for idx, s := range stories {
+			idx := 0
+			for _, s := range stories {
 				if s.Type != "" && idx < numStories {
 					cache.stories[idx] = s
+					idx++
 				}
 			}
 			cache.timestick = time.Now()
@@ -82,8 +84,11 @@ func handler(numStories int, tpl *template.Template, cache *resultWithMutex) htt
 		} else {
 			cache.mutex.RUnlock()
 		}
+		cache.mutex.RLock()
+		stories = append([]item(nil), cache.stories...)
+		cache.mutex.RUnlock()
 		data := templateData{
-			Stories: cache.stories,
+			Stories: stories,
 			Time:    time.Since(start),
 		}
 		err := tpl.Execute(w, data)
