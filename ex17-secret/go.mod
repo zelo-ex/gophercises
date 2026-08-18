@@ -1,0 +1,18 @@
+module gophercises.local/secret/example
+
+go 1.26.5
+
+require (
+	github.com/spf13/cobra v1.10.2
+	gophercises.local/secret v0.0.0
+)
+
+require (
+	github.com/inconshreveable/mousetrap v1.1.0 // indirect
+	github.com/spf13/pflag v1.0.9 // indirect
+	gophercises.local/secret/encrypt v0.0.0 // indirect
+)
+
+replace gophercises.local/secret => ./secret
+
+replace gophercises.local/secret/encrypt => ./encrypt
